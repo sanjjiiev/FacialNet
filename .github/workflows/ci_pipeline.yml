@@ -30,8 +30,8 @@ jobs:
     # This ensures your notebook code is actually valid Python
     - name: Convert Notebooks to Python Scripts
       run: |
-        jupyter nbconvert --to script ResNet_Model.ipynb
-        jupyter nbconvert --to script DenseNet_Model.ipynb
+        jupyter nbconvert --to script resNet_Model.ipynb
+        jupyter nbconvert --to script denseNet_Model.ipynb
 
     # 5. Lint with Flake8 (Syntax Checking)
     # We ignore some errors (E501 line length) common in notebooks
