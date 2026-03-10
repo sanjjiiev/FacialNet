@@ -2,6 +2,7 @@ import cv2
 import torch
 import torch.nn as nn
 from torchvision import models, transforms
+import torch.nn.functional as F
 from PIL import Image
 from collections import deque
 import statistics
@@ -92,15 +93,22 @@ while True:
         with torch.no_grad():
             outputs = model(input_tensor)
             _, preds = torch.max(outputs, 1)
+            probabilities = F.softmax(outputs, dim=1)
+            confidence, preds = torch.max(probabilities, 1)
             raw_emotion = class_names[preds[0]]
+            conf_percent = confidence.item() * 100
             
         emotion_window.append(raw_emotion)
         smooth_emotion = statistics.mode(emotion_window)
 
         # Draw box and emotion text
         cv2.rectangle(frame, (start_x, start_y), (end_x, end_y), (0, 255, 0), 2)
-        cv2.putText(frame, smooth_emotion, (start_x, start_y - 10), 
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 0), 2, cv2.LINE_AA)
+        
+        
+        # Draw Emotion AND Confidence Percentage
+        text = f"DenseNet: {smooth_emotion} ({conf_percent:.1f}%)"
+        cv2.putText(frame, text, (start_x, start_y - 10), 
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2, cv2.LINE_AA)
 
     # --- DRAW FPS COUNTER ---
     # Display the FPS in the top-left corner (x=10, y=30) in yellow
